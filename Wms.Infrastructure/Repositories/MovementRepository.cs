@@ -17,6 +17,7 @@ public class MovementRepository : Repository<Movement>, IMovementRepository
     public async Task<IEnumerable<Movement>> GetByItemIdAsync(int itemId, CancellationToken cancellationToken = default)
     {
         return await _dbSet
+            .AsNoTracking()
             .Include(m => m.Item)
             .Include(m => m.FromLocation)
             .Include(m => m.ToLocation)
@@ -30,6 +31,7 @@ public class MovementRepository : Repository<Movement>, IMovementRepository
         CancellationToken cancellationToken = default)
     {
         return await _dbSet
+            .AsNoTracking()
             .Include(m => m.Item)
             .Include(m => m.FromLocation)
             .Include(m => m.ToLocation)
@@ -43,6 +45,7 @@ public class MovementRepository : Repository<Movement>, IMovementRepository
         CancellationToken cancellationToken = default)
     {
         return await _dbSet
+            .AsNoTracking()
             .Include(m => m.Item)
             .Include(m => m.FromLocation)
             .Include(m => m.ToLocation)
@@ -56,6 +59,7 @@ public class MovementRepository : Repository<Movement>, IMovementRepository
         CancellationToken cancellationToken = default)
     {
         return await _dbSet
+            .AsNoTracking()
             .Include(m => m.Item)
             .Include(m => m.FromLocation)
             .Include(m => m.ToLocation)
@@ -69,11 +73,41 @@ public class MovementRepository : Repository<Movement>, IMovementRepository
         CancellationToken cancellationToken = default)
     {
         return await _dbSet
+            .AsNoTracking()
             .Include(m => m.Item)
             .Include(m => m.FromLocation)
             .Include(m => m.ToLocation)
             .Include(m => m.Lot)
             .Where(m => m.UserId == userId)
+            .OrderByDescending(m => m.Timestamp)
+            .ToListAsync(cancellationToken);
+    }
+
+    public async Task<IEnumerable<Movement>> GetFilteredAsync(DateTime? from = null, DateTime? to = null,
+        MovementType? type = null, string? userId = null,
+        CancellationToken cancellationToken = default)
+    {
+        var query = _dbSet
+            .AsNoTracking()
+            .Include(m => m.Item)
+            .Include(m => m.FromLocation)
+            .Include(m => m.ToLocation)
+            .Include(m => m.Lot)
+            .AsQueryable();
+
+        if (from.HasValue)
+            query = query.Where(m => m.Timestamp >= from.Value);
+
+        if (to.HasValue)
+            query = query.Where(m => m.Timestamp <= to.Value);
+
+        if (type.HasValue)
+            query = query.Where(m => m.Type == type.Value);
+
+        if (!string.IsNullOrWhiteSpace(userId))
+            query = query.Where(m => m.UserId == userId);
+
+        return await query
             .OrderByDescending(m => m.Timestamp)
             .ToListAsync(cancellationToken);
     }

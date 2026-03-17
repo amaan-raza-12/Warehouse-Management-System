@@ -361,3 +361,30 @@ MigrationBackup/
 
 # Fody - auto-generated XML schema
 FodyWeavers.xsd
+# Frontend
+wms-web/node_modules/
+wms-web/.next/
+wms-web/out/
+wms-web/build/
+wms-web/.env.local
+wms-web/.env.*.local
+wms-web/tsconfig.tsbuildinfo
+
+# Logs and temporary files
+*.log
+build_output.txt
+build_errors.txt
+build_error_*.txt
+test_results.txt
+infra_test_output.txt
+err.txt
+errors.txt
+errors_cmd.txt
+cna_help.txt
+dotnet_crash.log
+ef_error.log
+winforms_errors.log
+restore.log
+restore_utf8.log
+clean_error.log
+build.log

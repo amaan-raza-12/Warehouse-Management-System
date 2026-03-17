@@ -1,5 +1,4 @@
-// Wms.WinForms/Forms/PickingForm.cs
-
+using MediatR;
 using Microsoft.Extensions.Logging;
 using Wms.Application.UseCases.Items;
 using Wms.Application.UseCases.Picking;
@@ -12,12 +11,12 @@ public partial class PickingForm : Form
     private const string CurrentUserId = "SYSTEM";
     private readonly IGetItemsUseCase _getItemsUseCase;
     private readonly ILogger<PickingForm> _logger;
-    private readonly IPickOrderUseCase _pickOrderUseCase;
+    private readonly IMediator _mediator;
 
-    public PickingForm(IPickOrderUseCase pickOrderUseCase, IGetItemsUseCase getItemsUseCase,
+    public PickingForm(IMediator mediator, IGetItemsUseCase getItemsUseCase,
         ILogger<PickingForm> logger)
     {
-        _pickOrderUseCase = pickOrderUseCase;
+        _mediator = mediator;
         _getItemsUseCase = getItemsUseCase;
         _logger = logger;
         InitializeComponent();
@@ -144,17 +143,18 @@ public partial class PickingForm : Form
 
             SetBusy(true);
 
-            var request = new PickItemDto(
+            var command = new ShipOrderCommand(
                 ExtractSkuFromLabel(),
                 txtFromLocation.Text.Trim(),
                 decimal.Parse(txtQuantity.Text),
                 txtOrderNumber.Text.Trim(),
                 null, // LotNumber
                 null, // SerialNumber
-                txtNotes.Text.Trim()
+                txtNotes.Text.Trim(),
+                CurrentUserId
             );
 
-            var result = await _pickOrderUseCase.ExecuteAsync(request, CurrentUserId);
+            var result = await _mediator.Send(command);
 
             if (result.IsFailure)
             {

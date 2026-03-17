@@ -15,4 +15,8 @@ public interface IMovementRepository : IRepository<Movement>
 
     Task<IEnumerable<Movement>> GetByTypeAsync(MovementType type, CancellationToken cancellationToken = default);
     Task<IEnumerable<Movement>> GetByUserIdAsync(string userId, CancellationToken cancellationToken = default);
+
+    Task<IEnumerable<Movement>> GetFilteredAsync(DateTime? from = null, DateTime? to = null,
+        MovementType? type = null, string? userId = null,
+        CancellationToken cancellationToken = default);
 }

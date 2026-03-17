@@ -17,6 +17,7 @@ public class StockRepository : Repository<Stock>, IStockRepository
     public override async Task<IEnumerable<Stock>> GetAllAsync(CancellationToken cancellationToken = default)
     {
         return await _dbSet
+            .AsNoTracking()
             .Include(s => s.Item)
             .Include(s => s.Location)
             .Include(s => s.Lot)
@@ -26,6 +27,7 @@ public class StockRepository : Repository<Stock>, IStockRepository
     public async Task<IEnumerable<Stock>> GetByItemIdAsync(int itemId, CancellationToken cancellationToken = default)
     {
         return await _dbSet
+            .AsNoTracking()
             .Include(s => s.Item)
             .Include(s => s.Location)
             .Include(s => s.Lot)
@@ -37,6 +39,7 @@ public class StockRepository : Repository<Stock>, IStockRepository
         CancellationToken cancellationToken = default)
     {
         return await _dbSet
+            .AsNoTracking()
             .Include(s => s.Item)
             .Include(s => s.Location)
             .Include(s => s.Lot)
@@ -70,6 +73,7 @@ public class StockRepository : Repository<Stock>, IStockRepository
         CancellationToken cancellationToken = default)
     {
         return await _dbSet
+            .AsNoTracking()
             .Include(s => s.Item)
             .Include(s => s.Location)
             .Include(s => s.Lot)

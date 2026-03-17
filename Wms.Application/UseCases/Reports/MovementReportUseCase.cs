@@ -55,7 +55,14 @@ public class MovementReportUseCase : IMovementReportUseCase
     {
         try
         {
-            var movements = await GetFilteredMovementsAsync(request, cancellationToken);
+            // Apply default date range if no dates provided
+            var fromDate = request.FromDate ?? DateTime.UtcNow.AddDays(-30);
+            var toDate = request.ToDate ?? DateTime.UtcNow.AddDays(1);
+
+            // Use combined filters — all criteria applied together, not one-at-a-time
+            var movements = await _unitOfWork.Movements.GetFilteredAsync(
+                fromDate, toDate, request.MovementType, request.UserId, cancellationToken);
+
             var reportData = movements.Select(MapToDto);
 
             _logger.LogInformation("Movement report generated with {Count} records", reportData.Count());
@@ -66,34 +73,6 @@ public class MovementReportUseCase : IMovementReportUseCase
             _logger.LogError(ex, "Error generating movement report");
             return Result.Failure<IEnumerable<MovementReportDto>>($"Error generating report: {ex.Message}");
         }
-    }
-
-    private async Task<IEnumerable<Movement>> GetFilteredMovementsAsync(
-        MovementReportRequest request, CancellationToken cancellationToken)
-    {
-        // Start with date range if provided
-        if (request.FromDate.HasValue && request.ToDate.HasValue)
-        {
-            return await _unitOfWork.Movements.GetByDateRangeAsync(
-                request.FromDate.Value, request.ToDate.Value, cancellationToken);
-        }
-
-        // Filter by movement type if provided
-        if (request.MovementType.HasValue)
-        {
-            return await _unitOfWork.Movements.GetByTypeAsync(request.MovementType.Value, cancellationToken);
-        }
-
-        // Filter by user if provided
-        if (!string.IsNullOrWhiteSpace(request.UserId))
-        {
-            return await _unitOfWork.Movements.GetByUserIdAsync(request.UserId, cancellationToken);
-        }
-
-        // Default to last 30 days
-        var defaultFromDate = DateTime.Today.AddDays(-30);
-        var defaultToDate = DateTime.Today.AddDays(1);
-        return await _unitOfWork.Movements.GetByDateRangeAsync(defaultFromDate, defaultToDate, cancellationToken);
     }
 
     private static MovementReportDto MapToDto(Movement movement)

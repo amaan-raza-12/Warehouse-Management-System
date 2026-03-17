@@ -78,7 +78,7 @@ internal static class Program
 
                 // Database
                 services.AddDbContext<WmsDbContext>(options =>
-                    options.UseSqlite(configuration.GetConnectionString("DefaultConnection")));
+                    options.UseNpgsql(configuration.GetConnectionString("DefaultConnection")));
 
                 // Repositories
                 services.AddScoped<IUnitOfWork, UnitOfWork>();
@@ -89,10 +89,13 @@ internal static class Program
 
                 // Domain Services
                 services.AddScoped<IStockMovementService, StockMovementService>();
+                services.AddScoped<Wms.Application.Services.IDiscountService, Wms.Application.Services.DiscountService>();
 
                 // Application Services - Receiving
-                services.AddScoped<IReceiveItemUseCase, ReceiveItemUseCase>();
                 services.AddScoped<IPutawayUseCase, PutawayUseCase>();
+
+                // Register MediatR
+                services.AddMediatR(cfg => cfg.RegisterServicesFromAssembly(typeof(ReceiveItemsCommand).Assembly));
 
                 // Application Services - Items & Locations
                 services.AddScoped<IGetItemsUseCase, GetItemsUseCase>();
@@ -110,7 +113,7 @@ internal static class Program
                 services.AddScoped<IStockAdjustmentUseCase, StockAdjustmentUseCase>();
 
                 // Application Services - Picking
-                services.AddScoped<IPickOrderUseCase, PickOrderUseCase>();
+                // IPickOrderUseCase replaced by MediatR
 
                 // Application Services - Reports
                 services.AddScoped<IMovementReportUseCase, MovementReportUseCase>();

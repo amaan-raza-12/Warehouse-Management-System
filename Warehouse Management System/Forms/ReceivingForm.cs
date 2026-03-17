@@ -1,6 +1,5 @@
-// Wms.WinForms/Forms/ReceivingForm.cs
-
 using System.Media;
+using MediatR;
 using Microsoft.Extensions.Logging;
 using Wms.Application.DTOs;
 using Wms.Application.UseCases.Items;
@@ -14,12 +13,12 @@ public partial class ReceivingForm : Form
     private const string CurrentUserId = "SYSTEM"; // TODO: Implement proper user management
     private readonly IGetItemsUseCase _getItemsUseCase;
     private readonly ILogger<ReceivingForm> _logger;
-    private readonly IReceiveItemUseCase _receiveItemUseCase;
+    private readonly IMediator _mediator;
 
-    public ReceivingForm(IReceiveItemUseCase receiveItemUseCase, IGetItemsUseCase getItemsUseCase,
+    public ReceivingForm(IMediator mediator, IGetItemsUseCase getItemsUseCase,
         ILogger<ReceivingForm> logger)
     {
-        _receiveItemUseCase = receiveItemUseCase;
+        _mediator = mediator;
         _getItemsUseCase = getItemsUseCase;
         _logger = logger;
         InitializeComponent();
@@ -170,7 +169,7 @@ public partial class ReceivingForm : Form
 
             SetBusy(true);
 
-            var request = new ReceiveItemDto(
+            var command = new ReceiveItemsCommand(
                 ExtractSkuFromLabel(),
                 txtLocationCode.Text.Trim(),
                 decimal.Parse(txtQuantity.Text),
@@ -178,10 +177,10 @@ public partial class ReceivingForm : Form
                 null,
                 txtReferenceNumber.Text.Trim(),
                 txtNotes.Text.Trim(),
-                dtpExpiryDate.Visible ? dtpExpiryDate.Value.Date : null
+                CurrentUserId
             );
 
-            var result = await _receiveItemUseCase.ExecuteAsync(request, CurrentUserId);
+            var result = await _mediator.Send(command);
 
             if (result.IsFailure)
             {

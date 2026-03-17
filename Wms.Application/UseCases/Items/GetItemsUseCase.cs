@@ -6,6 +6,9 @@ using Wms.Application.DTOs;
 using Wms.Domain.Entities;
 using Wms.Domain.Repositories;
 using Wms.Domain.ValueObjects;
+using Microsoft.Extensions.Caching.Distributed;
+using System.Text.Json;
+using Wms.Application.Common.Interfaces;
 
 namespace Wms.Application.UseCases.Items;
 
@@ -23,11 +26,15 @@ public class GetItemsUseCase : IGetItemsUseCase
 {
     private readonly ILogger<GetItemsUseCase> _logger;
     private readonly IUnitOfWork _unitOfWork;
+    private readonly IDistributedCache _cache;
+    private readonly ITenantProvider _tenantProvider;
 
-    public GetItemsUseCase(IUnitOfWork unitOfWork, ILogger<GetItemsUseCase> logger)
+    public GetItemsUseCase(IUnitOfWork unitOfWork, ILogger<GetItemsUseCase> logger, IDistributedCache cache, ITenantProvider tenantProvider)
     {
         _unitOfWork = unitOfWork;
         _logger = logger;
+        _cache = cache;
+        _tenantProvider = tenantProvider;
     }
 
     public async Task<Result<IEnumerable<ItemDto>>> ExecuteAsync(string? searchTerm = null,
@@ -39,8 +46,8 @@ public class GetItemsUseCase : IGetItemsUseCase
                 ? await _unitOfWork.Items.GetAllAsync(cancellationToken)
                 : await _unitOfWork.Items.SearchAsync(searchTerm, cancellationToken);
 
-            var itemDtos = items.Select(MapToDto);
-            return Result.Success(itemDtos);
+            var itemDtos = items.Select(ItemMapper.MapToDto).ToList();
+            return Result.Success((IEnumerable<ItemDto>)itemDtos);
         }
         catch (Exception ex)
         {
@@ -57,7 +64,7 @@ public class GetItemsUseCase : IGetItemsUseCase
             if (item == null)
                 return Result.Failure<ItemDto>($"Item with ID {id} not found");
 
-            return Result.Success(MapToDto(item));
+            return Result.Success(ItemMapper.MapToDto(item));
         }
         catch (Exception ex)
         {
@@ -74,7 +81,7 @@ public class GetItemsUseCase : IGetItemsUseCase
             if (item == null)
                 return Result.Failure<ItemDto>($"Item with SKU '{sku}' not found");
 
-            return Result.Success(MapToDto(item));
+            return Result.Success(ItemMapper.MapToDto(item));
         }
         catch (Exception ex)
         {
@@ -91,30 +98,12 @@ public class GetItemsUseCase : IGetItemsUseCase
             if (item == null)
                 return Result.Failure<ItemDto>($"Item with barcode '{barcode}' not found");
 
-            return Result.Success(MapToDto(item));
+            return Result.Success(ItemMapper.MapToDto(item));
         }
         catch (Exception ex)
         {
             _logger.LogError(ex, "Error retrieving item by barcode {Barcode}", barcode);
             return Result.Failure<ItemDto>($"Error retrieving item: {ex.Message}");
         }
-    }
-
-    private static ItemDto MapToDto(Item item)
-    {
-        return new ItemDto(
-            item.Id,
-            item.Sku,
-            item.Name,
-            item.Description,
-            item.UnitOfMeasure,
-            item.IsActive,
-            item.RequiresLot,
-            item.RequiresSerial,
-            item.ShelfLifeDays,
-            item.Barcodes.Select(b => b.Value).ToList(),
-            item.CreatedAt,
-            item.UpdatedAt
-        );
     }
 }

@@ -5,6 +5,9 @@ using Wms.Application.UseCases.Items;
 using Wms.Domain.Entities;
 using Wms.Domain.Repositories;
 using Wms.Domain.ValueObjects;
+using Microsoft.Extensions.Caching.Distributed;
+using Wms.Application.Common.Interfaces;
+using Moq;
 
 namespace Wms.Application.Tests.UseCases.Items;
 
@@ -13,6 +16,8 @@ public class GetItemsUseCaseTests
     private readonly Mock<IItemRepository> _mockItemRepository;
     private readonly Mock<ILogger<GetItemsUseCase>> _mockLogger;
     private readonly Mock<IUnitOfWork> _mockUnitOfWork;
+    private readonly Mock<IDistributedCache> _mockCache;
+    private readonly Mock<ITenantProvider> _mockTenantProvider;
     private readonly GetItemsUseCase _useCase;
 
     public GetItemsUseCaseTests()
@@ -20,10 +25,12 @@ public class GetItemsUseCaseTests
         _mockUnitOfWork = new Mock<IUnitOfWork>();
         _mockItemRepository = new Mock<IItemRepository>();
         _mockLogger = new Mock<ILogger<GetItemsUseCase>>();
+        _mockCache = new Mock<IDistributedCache>();
+        _mockTenantProvider = new Mock<ITenantProvider>();
 
         _mockUnitOfWork.Setup(x => x.Items).Returns(_mockItemRepository.Object);
 
-        _useCase = new GetItemsUseCase(_mockUnitOfWork.Object, _mockLogger.Object);
+        _useCase = new GetItemsUseCase(_mockUnitOfWork.Object, _mockLogger.Object, _mockCache.Object, _mockTenantProvider.Object);
     }
 
     [Fact]

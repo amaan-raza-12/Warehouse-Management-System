@@ -1,0 +1,4 @@
+ItemSku,LocationCode,Quantity,LotNumber,SerialNumber,ReferenceNumber,Notes
+ITEM-001,A1-01,50,LOT2026,SN-10001,PO-2026-001,New stock batch
+ITEM-002,B2-04,100,,,PO-2026-001,Fragile items
+ITEM-003,A1-01,200,,,PO-2026-002,Standard replenish

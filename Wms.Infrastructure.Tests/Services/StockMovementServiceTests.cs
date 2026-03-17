@@ -1,6 +1,5 @@
-// Wms.Infrastructure.Tests/Services/StockMovementServiceTests.cs
-
 using Microsoft.Extensions.Logging;
+using Wms.Application.Common.Interfaces;
 using Wms.Domain.Entities;
 using Wms.Domain.Enums;
 using Wms.Domain.ValueObjects;
@@ -12,6 +11,8 @@ namespace Wms.Infrastructure.Tests.Services;
 
 public class StockMovementServiceTests : IDisposable
 {
+    private readonly Mock<ITenantProvider> _tenantProviderMock;
+    private readonly Guid _testTenantId = Guid.NewGuid();
     private readonly WmsDbContext _context;
     private readonly Item _item;
     private readonly Location _location;
@@ -20,11 +21,14 @@ public class StockMovementServiceTests : IDisposable
 
     public StockMovementServiceTests()
     {
+        _tenantProviderMock = new Mock<ITenantProvider>();
+        _tenantProviderMock.Setup(x => x.GetTenantId()).Returns(_testTenantId);
+
         var options = new DbContextOptionsBuilder<WmsDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options;
 
-        _context = new WmsDbContext(options);
+        _context = new WmsDbContext(options, _tenantProviderMock.Object);
         _context.Database.EnsureCreated();
 
         var mockLogger = new Mock<ILogger<StockMovementService>>();

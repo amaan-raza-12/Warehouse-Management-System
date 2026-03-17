@@ -27,7 +27,7 @@ public class Location : Entity
         ParentLocationId = parentLocationId;
     }
 
-    public string Code { get; }
+    public string Code { get; private set; }
     public string Name { get; private set; }
     public int WarehouseId { get; private set; }
     public int? ParentLocationId { get; private set; }
@@ -35,6 +35,13 @@ public class Location : Entity
     public bool IsReceivable { get; private set; } = true;
     public bool IsActive { get; private set; } = true;
     public int Capacity { get; private set; } = 1000;
+
+    // Map Layout Properties
+    public int? MapX { get; private set; }
+    public int? MapY { get; private set; }
+    public int? MapW { get; private set; }
+    public int? MapH { get; private set; }
+    public string? MapType { get; private set; } // "rack", "packing", "staging"
 
     // Navigation properties
     public Warehouse Warehouse { get; private set; } = null!;
@@ -47,6 +54,16 @@ public class Location : Entity
             throw new ArgumentException("Name is required", nameof(name));
 
         Name = name.Trim();
+        SetUpdatedAt();
+    }
+
+    public void Rename(string newCode)
+    {
+        if (string.IsNullOrWhiteSpace(newCode))
+            throw new ArgumentException("New code is required", nameof(newCode));
+
+        Code = newCode.Trim().ToUpperInvariant();
+        Name = newCode.Trim();
         SetUpdatedAt();
     }
 
@@ -80,6 +97,16 @@ public class Location : Entity
     public void Deactivate()
     {
         IsActive = false;
+        SetUpdatedAt();
+    }
+
+    public void SetMapLayout(int? x, int? y, int? w, int? h, string? type)
+    {
+        MapX = x;
+        MapY = y;
+        MapW = w;
+        MapH = h;
+        MapType = type;
         SetUpdatedAt();
     }
 

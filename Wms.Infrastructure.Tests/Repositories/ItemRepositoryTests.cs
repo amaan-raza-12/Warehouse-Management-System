@@ -1,5 +1,4 @@
-// Wms.Infrastructure.Tests/Repositories/ItemRepositoryTests.cs
-
+using Wms.Application.Common.Interfaces;
 using Wms.Domain.Entities;
 using Wms.Domain.ValueObjects;
 using Wms.Infrastructure.Data;
@@ -11,14 +10,19 @@ public class ItemRepositoryTests : IDisposable
 {
     private readonly WmsDbContext _context;
     private readonly ItemRepository _repository;
+    private readonly Mock<ITenantProvider> _tenantProviderMock;
+    private readonly Guid _testTenantId = Guid.NewGuid();
 
     public ItemRepositoryTests()
     {
+        _tenantProviderMock = new Mock<ITenantProvider>();
+        _tenantProviderMock.Setup(x => x.GetTenantId()).Returns(_testTenantId);
+
         var options = new DbContextOptionsBuilder<WmsDbContext>()
             .UseInMemoryDatabase(Guid.NewGuid().ToString())
             .Options;
 
-        _context = new WmsDbContext(options);
+        _context = new WmsDbContext(options, _tenantProviderMock.Object);
         _context.Database.EnsureCreated();
         _repository = new ItemRepository(_context);
     }

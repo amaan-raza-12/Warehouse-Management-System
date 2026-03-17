@@ -4,8 +4,6 @@ using Microsoft.Extensions.Logging;
 using Wms.Application.DTOs;
 using Wms.Application.UseCases.Items;
 using Wms.WinForms.Common;
-using CreateItemDto = Wms.Application.UseCases.Items.CreateItemDto;
-using UpdateItemDto = Wms.Application.UseCases.Items.UpdateItemDto;
 
 namespace Wms.WinForms.Forms;
 
@@ -151,13 +149,17 @@ public partial class ItemEditDialog : Form
 
             if (IsEditMode)
             {
-                var request = new UpdateItemDto(
-                    _itemId!.Value,
-                    txtName.Text.Trim(),
-                    txtDescription.Text.Trim(),
-                    (int)numShelfLifeDays.Value,
-                    barcodes
-                );
+                var request = new UpdateItemRequest
+                {
+                    Id = _itemId!.Value,
+                    Sku = txtSku.Text.Trim(),
+                    Name = txtName.Text.Trim(),
+                    Description = txtDescription.Text.Trim(),
+                    UnitOfMeasure = txtUnitOfMeasure.Text.Trim(),
+                    RequiresLot = chkRequiresLot.Checked,
+                    RequiresSerial = chkRequiresSerial.Checked,
+                    Barcodes = barcodes
+                };
 
                 var result = await _updateItemUseCase.ExecuteAsync(request, CurrentUserId);
                 if (result.IsFailure)
@@ -168,16 +170,16 @@ public partial class ItemEditDialog : Form
             }
             else
             {
-                var request = new CreateItemDto(
-                    txtSku.Text.Trim(),
-                    txtName.Text.Trim(),
-                    txtDescription.Text.Trim(),
-                    txtUnitOfMeasure.Text.Trim(),
-                    chkRequiresLot.Checked,
-                    chkRequiresSerial.Checked,
-                    (int)numShelfLifeDays.Value,
-                    barcodes
-                );
+                var request = new CreateItemRequest
+                {
+                    Sku = txtSku.Text.Trim(),
+                    Name = txtName.Text.Trim(),
+                    Description = txtDescription.Text.Trim(),
+                    UnitOfMeasure = txtUnitOfMeasure.Text.Trim(),
+                    RequiresLot = chkRequiresLot.Checked,
+                    RequiresSerial = chkRequiresSerial.Checked,
+                    Barcodes = barcodes
+                };
 
                 var result = await _createItemUseCase.ExecuteAsync(request, CurrentUserId);
                 if (result.IsFailure)
